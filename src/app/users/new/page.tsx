@@ -23,7 +23,7 @@ export default function NewUserPage() {
     }
   });
 
-  const handleSubmit = async (userData: { email: string; name: string; phone?: string | null }) => {
+  const handleSubmit = async (userData: { email: string; name: string; phone?: string | null; imageUrl?: string | null }) => {
     await createUser(userData);
   };
 

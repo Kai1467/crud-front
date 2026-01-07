@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import Button from '@/components/atoms/Button';
 import FormField from '@/components/molecules/FormField';
+import ImageUpload from '@/components/molecules/ImageUpload';
 import { User } from '@/lib/usersApi';
+import { usersApi } from '@/lib/usersApi';
 import styles from './UserForm.module.css';
 
 export interface UserFormProps {
   user?: User;
   title: string;
-  onSubmit: (userData: Pick<User, 'email' | 'name'> & { phone?: string | null }) => Promise<void>;
+  onSubmit: (userData: Pick<User, 'email' | 'name'> & { phone?: string | null; imageUrl?: string | null }) => Promise<void>;
   onCancel: () => void;
   mode: 'create' | 'edit';
   loading?: boolean;
@@ -24,9 +26,11 @@ const UserForm: React.FC<UserFormProps> = ({
   const [formData, setFormData] = useState({
     email: '',
     name: '',
-    phone: ''
+    phone: '',
+    imageUrl: null as string | null,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // 安全な文字列変換関数
   const safeString = (value: any): string => {
@@ -40,14 +44,16 @@ const UserForm: React.FC<UserFormProps> = ({
       setFormData({
         email: safeString(user.email),
         name: safeString(user.name),
-        phone: safeString(user.phone || '')
+        phone: safeString(user.phone || ''),
+        imageUrl: user.imageUrl || null,
       });
     } else if (mode === 'create') {
       // 新規作成時は空の状態で開始
       setFormData({
         email: '',
         name: '',
-        phone: ''
+        phone: '',
+        imageUrl: null,
       });
     }
   }, [user, mode]);
@@ -74,13 +80,34 @@ const UserForm: React.FC<UserFormProps> = ({
     if (errors[field]) setErrors(prev => ({ ...prev, [field]: '' }));
   };
 
+  const handleImageUpload = async (file: File): Promise<string> => {
+    setIsUploadingImage(true);
+    try {
+      // 編集モードの場合はuserIdを渡す
+      const userId = mode === 'edit' && user?.id ? user.id : undefined;
+      const imageUrl = await usersApi.uploadImage(file, userId);
+      setFormData(prev => ({ ...prev, imageUrl }));
+      return imageUrl;
+    } catch (error) {
+      console.error('画像アップロードエラー:', error);
+      throw error;
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  const handleImageChange = (imageUrl: string | null) => {
+    setFormData(prev => ({ ...prev, imageUrl }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (validate()) {
       const userData = {
         email: formData.email,
         name: formData.name,
-        phone: formData.phone || null
+        phone: formData.phone || null,
+        imageUrl: formData.imageUrl,
       };
 
       try {
@@ -122,6 +149,15 @@ const UserForm: React.FC<UserFormProps> = ({
           error={errors.phone}
         />
       </div>
+
+      <ImageUpload
+        value={formData.imageUrl}
+        onChange={handleImageChange}
+        onFileSelect={handleImageUpload}
+        disabled={loading || isUploadingImage}
+        error={errors.imageUrl}
+        label="画像"
+      />
 
       <div className={styles.actions}>
         <Button

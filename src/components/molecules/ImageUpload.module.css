@@ -1,0 +1,89 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.label {
+  font-weight: 500;
+  font-size: 14px;
+  color: #333;
+}
+
+.uploadArea {
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background-color: #fafafa;
+}
+
+.uploadArea:hover {
+  border-color: #0070f3;
+  background-color: #f0f7ff;
+}
+
+.uploadArea.dragging {
+  border-color: #0070f3;
+  background-color: #e6f2ff;
+}
+
+.input {
+  display: none;
+}
+
+.previewContainer {
+  position: relative;
+  display: inline-block;
+  margin-top: 12px;
+}
+
+.previewImage {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #ddd;
+}
+
+.removeButton {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background-color: #ff4444;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.removeButton:hover {
+  background-color: #cc0000;
+}
+
+.error {
+  color: #ff4444;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.uploadText {
+  color: #666;
+  font-size: 14px;
+}
+
+.uploadHint {
+  color: #999;
+  font-size: 12px;
+  margin-top: 4px;
+}
+

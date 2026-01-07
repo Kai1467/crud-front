@@ -27,7 +27,7 @@ export default function EditUserPage() {
     }
   });
 
-  const handleSubmit = async (userData: { email: string; name: string; phone?: string | null }) => {
+  const handleSubmit = async (userData: { email: string; name: string; phone?: string | null; imageUrl?: string | null }) => {
     await updateUser(id as string, userData);
   };
 
